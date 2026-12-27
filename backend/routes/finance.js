@@ -26,10 +26,21 @@ const MAX_CENTS = 100_000_000_00; // R$ 100 milhões
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_REGEX = /^\d{4}-\d{2}$/;
 
-const today = () => new Date().toISOString().slice(0, 10);
+// Data de hoje (AAAA-MM-DD) no horário de Brasília. Em UTC, depois das 21h já seria amanhã.
+const brasiliaDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const today = () => brasiliaDate.format(new Date());
 
-const isValidDate = (value) =>
-  DATE_REGEX.test(value) && !Number.isNaN(new Date(`${value}T00:00:00Z`).getTime());
+// O JavaScript transforma 30/02 em 02/03 sem avisar, então a data precisa voltar igual
+const isValidDate = (value) => {
+  if (!DATE_REGEX.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
 
 const isValidAmount = (value) =>
   Number.isInteger(value) && value > 0 && value <= MAX_CENTS;

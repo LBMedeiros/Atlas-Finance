@@ -1,4 +1,4 @@
-import { after, before, beforeEach, test } from "node:test";
+import { after, before, beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { startApi } from "./helpers.js";
 
@@ -60,6 +60,7 @@ test("recusa transações inválidas", async () => {
     { category: "Salário" }, // categoria de receita em uma despesa
     { date: "01/03/2026" },
     { date: "2026-13-01" },
+    { date: "2026-02-30" }, // dia que não existe
   ];
   for (const change of invalid) {
     const res = await post("/api/transactions", { ...valid, ...change });
@@ -131,4 +132,20 @@ test("movimentação de meta não pode ser excluída como transação comum", as
 
   const movement = (await get("/api/transactions")).body.find((tx) => tx.goalId === goal.id);
   assert.equal((await del(`/api/transactions/${movement.id}`)).status, 400);
+});
+
+test("depósito feito à noite fica com a data de Brasília, não a de UTC", async () => {
+  await income(100_00, "2026-02-10");
+  const goal = await createGoal();
+
+  // 28/02 às 22h30 em Brasília já é 01/03 em UTC
+  mock.timers.enable({ apis: ["Date"], now: new Date("2026-03-01T01:30:00Z") });
+  try {
+    await post(`/api/goals/${goal.id}/move`, { kind: "deposit", amount: 10_00 });
+  } finally {
+    mock.timers.reset();
+  }
+
+  const movement = (await get("/api/transactions")).body.find((tx) => tx.goalId === goal.id);
+  assert.equal(movement.date, "2026-02-28");
 });

@@ -123,9 +123,9 @@ Rotas em `/api` exigem o cabeçalho `Authorization: Bearer <token>`. Valores sem
 
 - cadastro, login, tokens inválidos ou expirados e limite de tentativas;
 - isolamento entre usuários;
-- validação das transações;
+- validação das transações, inclusive datas que não existem;
 - resumo do mês, inclusive na virada do ano;
-- depósito, resgate e exclusão de metas.
+- depósito, resgate e exclusão de metas, com a data no horário de Brasília.
 
 A cada pull request, o GitHub Actions roda esses testes, o lint e o build do frontend.
 
