@@ -94,4 +94,5 @@ function migrateFromJson() {
   console.log(`Banco JSON importado para o SQLite (${userIds.size} usuários)`);
 }
 
-migrateFromJson();
+// Banco em memória (testes) nunca mexe nos arquivos reais
+if (process.env.DB_PATH !== ":memory:") migrateFromJson();
