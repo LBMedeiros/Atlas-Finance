@@ -1,5 +1,7 @@
 # Atlas — finanças pessoais
 
+[![CI](https://github.com/LBMedeiros/Atlas-Finance/actions/workflows/ci.yml/badge.svg)](https://github.com/LBMedeiros/Atlas-Finance/actions/workflows/ci.yml)
+
 Aplicação full-stack para controlar receitas, despesas e metas de economia. Feita com **React**, **Express** e **SQLite**, com autenticação JWT e uma transição animada em que o card de login se transforma no próprio app.
 
 <p align="center">
@@ -75,6 +77,7 @@ Abra **http://localhost:5173** e crie uma conta em "Criar conta".
 | `npm run build` | Gera o frontend de produção em `frontend/dist` |
 | `npm start` | Sobe só a API (modo produção) |
 | `npm run lint` | Verifica o código do frontend |
+| `npm test` | Roda os testes da API |
 
 Os dados ficam no arquivo `backend/data/atlas.db`, que não vai para o git. Para fazer backup, basta copiar esse arquivo com o servidor parado.
 
@@ -114,11 +117,24 @@ Rotas em `/api` exigem o cabeçalho `Authorization: Bearer <token>`. Valores sem
 | `GET` | `/api/categories` | Categorias de receita e despesa |
 | `GET` | `/health` | Verifica se a API está no ar |
 
+## Testes
+
+`npm test` sobe a API com um banco SQLite em memória e faz requisições HTTP de verdade, sem tocar nos seus dados. Os testes cobrem:
+
+- cadastro, login, tokens inválidos ou expirados e limite de tentativas;
+- isolamento entre usuários;
+- validação das transações, inclusive datas que não existem;
+- resumo do mês, inclusive na virada do ano;
+- depósito, resgate e exclusão de metas, com a data no horário de Brasília.
+
+A cada pull request, o GitHub Actions roda esses testes, o lint e o build do frontend.
+
 ## Estrutura
 
 ```
 ├── backend/
-│   ├── server.js            # Express: CORS, limites, rotas e tratamento de erros
+│   ├── server.js            # Abre a porta e encerra a API
+│   ├── app.js               # Express: CORS, limites, rotas e tratamento de erros
 │   ├── db.js                # Conexão e schema do SQLite
 │   ├── routes/
 │   │   ├── auth.js          # Cadastro e login
@@ -126,7 +142,8 @@ Rotas em `/api` exigem o cabeçalho `Authorization: Bearer <token>`. Valores sem
 │   ├── middleware/
 │   │   ├── auth.js          # Validação do JWT
 │   │   └── rateLimit.js     # Limite de tentativas por IP
-│   └── scripts/setup-env.js # Gera o .env com segredo aleatório
+│   ├── scripts/setup-env.js # Gera o .env com segredo aleatório
+│   └── tests/               # Testes da API
 ├── frontend/
 │   └── src/
 │       ├── pages/           # Login, Dashboard, Transações e Metas
@@ -138,7 +155,7 @@ Rotas em `/api` exigem o cabeçalho `Authorization: Bearer <token>`. Valores sem
 
 ## Próximos passos
 
-- Testes automatizados (API e interface)
+- Testes automatizados da interface
 - Deploy com link público e conta de demonstração
 - Categorização automática das transações a partir da descrição
 - Exportar transações para CSV
